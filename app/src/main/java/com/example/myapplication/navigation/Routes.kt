@@ -18,4 +18,6 @@ object Routes {
     const val NOTIFICACIONES ="notificaciones"
 
     const val PERFIL = "perfil"
+
+    const val PRODUCTOS = "productos"
 }

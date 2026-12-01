@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.R
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
 import com.example.myapplication.viewmodel.LoginViewModel
 
 @Composable

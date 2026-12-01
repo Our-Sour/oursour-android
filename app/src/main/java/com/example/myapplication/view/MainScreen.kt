@@ -1,17 +1,22 @@
 package com.example.myapplication.view
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Liquor
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.LocalBar
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -29,22 +34,42 @@ fun MainScreen(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    // 👇 NUEVA BARRA INFERIOR
     val navItems = listOf(
-        BottomNavItem("Inicio", Icons.Default.Home, Routes.FEED),
-        BottomNavItem("Ingredientes", Icons.AutoMirrored.Filled.List, Routes.INGREDIENTES),
-        BottomNavItem("Favoritos", Icons.Default.Favorite, Routes.FAVORITOS),
-        BottomNavItem("Carro", Icons.Default.ShoppingCart, Routes.CARRITO),
-        BottomNavItem("Perfil", Icons.Default.Person, Routes.PERFIL)
+        BottomNavItem("Ingredientes", Icons.Default.Liquor, Routes.INGREDIENTES),
+        BottomNavItem("Productos", Icons.Default.ShoppingBag, Routes.PRODUCTOS),
+        BottomNavItem("Inicio", Icons.Default.LocalBar, Routes.FEED),
+        BottomNavItem("Notificaciones", Icons.Default.Notifications, Routes.NOTIFICACIONES),
+        BottomNavItem("Perfil", Icons.Default.Person , Routes.PERFIL)
     )
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
+            NavigationBar(
+                containerColor = Color.White
+            ){
                 navItems.forEach { item ->
                     val isSelected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                     NavigationBarItem(
-                        icon = { Icon(item.icon, contentDescription = item.label, tint = if (isSelected) OurPeach40 else Color.Gray) },
-                        label = { Text(item.label, fontSize = 10.sp, color = if (isSelected) OurPeach40 else Color.Gray) },
+                        icon = {
+                            Icon(
+                                item.icon,
+                                contentDescription = item.label,
+                                tint = if (isSelected) OurPeach40 else Color.Gray,
+                                modifier = Modifier
+                                    .padding(bottom = 0.dp)
+                                    .size(29.dp)
+
+                            )
+                        },
+                        label = {
+                            Text(
+                                item.label,
+                                fontSize = 10.sp,
+                                color = if (isSelected) OurPeach40 else Color.Gray,
+                                maxLines = 1
+                            )
+                        },
                         selected = isSelected,
                         onClick = {
                             navController.navigate(item.route) {
@@ -61,7 +86,8 @@ fun MainScreen(
                 }
             }
         }
-    ) { paddingValues ->
+    ) {
+        paddingValues ->
         AppNavigation(
             navController = navController,
             modifier = Modifier.padding(paddingValues),

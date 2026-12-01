@@ -1,5 +1,4 @@
 package com.example.myapplication.view
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourCard
+import com.example.myapplication.ui.theme.OurSourText
 import com.example.myapplication.viewmodel.NotificacionesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,21 +25,21 @@ import com.example.myapplication.viewmodel.NotificacionesViewModel
 fun NotificacionesScreen(
     viewModel: NotificacionesViewModel = viewModel()
 ) {
-    val fondoOscuro = Color(0xFF1E1B18)
-    val textoClaro = Color(0xFFF2ECFF)
+    val fondo = OurSourBackground
+    val texto = OurSourText
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Notificaciones", fontWeight = FontWeight.Bold, color = textoClaro) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = fondoOscuro)
+                title = { Text("Notificaciones", fontWeight = FontWeight.Bold, color = texto) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = fondo)
             )
         },
-        containerColor = fondoOscuro
+        containerColor = fondo
     ) { padding ->
         if (viewModel.listaNotificaciones.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("No tienes notificaciones", color = textoClaro)
+                Text("No tienes notificaciones", color = texto)
             }
         } else {
             LazyColumn(
@@ -45,7 +47,7 @@ fun NotificacionesScreen(
             ) {
                 items(viewModel.listaNotificaciones) { notificacion ->
                     Surface(
-                        color = Color(0xFF2A2521),
+                        color = OurSourCard, // 👈 Fondo crema
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                     ) {
@@ -61,7 +63,7 @@ fun NotificacionesScreen(
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
-                                Text(notificacion.titulo, color = textoClaro, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(notificacion.titulo, color = texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 Text(notificacion.mensaje, color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
                                 Text(notificacion.fecha, color = OurPeach40, fontSize = 12.sp)
                             }

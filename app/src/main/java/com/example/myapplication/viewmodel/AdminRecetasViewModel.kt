@@ -29,9 +29,27 @@ class AdminRecetasViewModel : ViewModel() {
         }
     }
 
-    fun crearReceta(titulo: String, tiempo: String, dificultad: String, videoUrl: String?) {
+    fun crearReceta(
+        titulo: String,
+        tiempo: String,
+        dificultad: String,
+        videoUrl: String?,
+        tipo: String,
+        ingredientes: List<String>,
+        pasos: List<String>,
+        productoSugerido: String
+    ) {
         viewModelScope.launch {
-            repository.agregarReceta(titulo, tiempo, dificultad, videoUrl)
+            repository.agregarReceta(
+                titulo = titulo,
+                tiempo = tiempo,
+                dificultad = dificultad,
+                videoUrl = videoUrl,
+                tipo = tipo,
+                ingredientes = ingredientes,
+                pasos = pasos,
+                productoSugerido = productoSugerido
+            )
             cargarRecetas()
         }
     }

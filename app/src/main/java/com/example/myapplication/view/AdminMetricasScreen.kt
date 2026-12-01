@@ -13,12 +13,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminMetricasScreen(onVolverClick: () -> Unit) {
-    val fondoOscuro = Color(0xFF1E1B18)
-    val textoClaro = Color(0xFFF2ECFF)
+    val fondoOscuro = OurSourBackground
+    val textoClaro = OurSourText
 
     Scaffold(
         topBar = {
