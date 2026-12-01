@@ -9,12 +9,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Person // 👈 Faltaba este import
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,9 +30,9 @@ import com.example.myapplication.viewmodel.Receta
 fun FeedScreen(
     viewModel: FeedViewModel = viewModel(),
     onNavigateToCarrito: () -> Unit = {},
-    onVerRecetaClick: (String) -> Unit = {} ,
-    onNavigateToProductos: () -> Unit = {} // 👈 Nuevo parámetro
-
+    onVerRecetaClick: (String) -> Unit = {},
+    onNavigateToPerfil: () -> Unit = {}, // 👈 Agregamos el parámetro que faltaba
+    onNavigateToProductos: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { viewModel.recetas.size })
 
@@ -48,7 +45,6 @@ fun FeedScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .navigationBarsPadding()
     ) { page ->
         val receta = viewModel.recetas[page]
 
@@ -56,14 +52,13 @@ fun FeedScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(receta.colorFondo))
-
         ) {
-
+            // 👇 ÚNICA BARRA SUPERIOR (Limpia y ordenada)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .align(Alignment.TopCenter),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -75,32 +70,48 @@ fun FeedScreen(
                     color = Color(0xFF3A332E)
                 )
 
-                // 👇 Botón de Tienda a la derecha
-                IconButton(
-                    onClick = onNavigateToProductos,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color.White.copy(alpha = 0.9f), CircleShape)
-                ) {
-                    // Puedes usar Icons.Default.Store o ShoppingBag
-                    Icon(
-                        imageVector = Icons.Default.ShoppingBag,
-                        contentDescription = "Ir a la tienda",
-                        tint = OurPeach40
-                    )
+                // Iconos a la derecha (Carro y Perfil)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Botón Carro
+                    IconButton(
+                        onClick = onNavigateToCarrito,
+                        modifier = Modifier
+                            .size(60.dp)
+                            .background(Color.White.copy(alpha = 0.1f), CircleShape)
+                    ) {
+                        Icon(
+                            Icons.Default.ShoppingCart,
+                            contentDescription = "Carro",
+                            tint = OurPeach40,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+
+                    // Botón Perfil
+                    /*IconButton(
+                        onClick = onNavigateToPerfil,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color.White.copy(alpha = 0.9f), CircleShape)
+                    ) {
+                        Icon(Icons.Default.Person, contentDescription = "Perfil", tint = OurPeach40)
+                    }*/
                 }
             }
 
+            // Emoji / Imagen central
             Text(
                 text = receta.emoji,
                 fontSize = 180.sp,
                 modifier = Modifier.align(Alignment.Center)
             )
 
+            // Etiqueta superior (Tipo de trago)
             Surface(
                 color = Color.White.copy(alpha = 0.8f),
                 shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.align(Alignment.TopStart).padding(24.dp)
+                modifier = Modifier.align(Alignment.TopStart).padding(top = 64.dp, start = 24.dp) // 👈 Bajamos un poco para que no choque con el logo
             ) {
                 Text(
                     text = receta.tipo.uppercase(),
@@ -111,6 +122,7 @@ fun FeedScreen(
                 )
             }
 
+            // Botones laterales (Favorito)
             Column(
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -121,14 +133,9 @@ fun FeedScreen(
                 ) {
                     Icon(Icons.Default.FavoriteBorder, contentDescription = "Favorito", tint = OurPeach40)
                 }
-                IconButton(
-                    onClick = onNavigateToCarrito,
-                    modifier = Modifier.size(50.dp).background(Color.White.copy(alpha = 0.9f), CircleShape)
-                ) {
-                    Icon(Icons.Default.ShoppingCart, contentDescription = "Comprar", tint = OurPeach40)
-                }
             }
 
+            // Panel inferior de la receta
             Surface(
                 color = Color.White,
                 shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
@@ -193,7 +200,7 @@ fun FeedScreen(
                         modifier = Modifier.size(80.dp).background(Color(0xFFFDEADE), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("", fontSize = 40.sp)
+                        Text("🍋", fontSize = 40.sp)
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))

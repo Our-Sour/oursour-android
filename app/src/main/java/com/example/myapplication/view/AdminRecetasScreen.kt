@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourCard
+import com.example.myapplication.ui.theme.OurSourText
 import com.example.myapplication.viewmodel.AdminRecetasViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,8 +26,10 @@ fun AdminRecetasScreen(
     onCrearRecetaClick: () -> Unit,
     viewModel: AdminRecetasViewModel = viewModel()
 ) {
-    val fondoOscuro = Color(0xFF1E1B18)
-    val textoClaro = Color(0xFFF2ECFF)
+    val fondoOscuro = OurSourBackground
+    val textoClaro = OurSourText
+    val OurSourCard = OurSourCard
+
 
     Scaffold(
         topBar = {
@@ -50,17 +55,32 @@ fun AdminRecetasScreen(
         }
     ) { padding ->
         if (viewModel.isLoading) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = OurPeach40)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = OurPeach40)
             }
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
                 items(viewModel.listaRecetas) { receta ->
-                    Surface(color = Color(0xFF2A2521), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    Surface(
+                        color = OurSourCard,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                    ) {
                         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(receta.titulo, color = textoClaro, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text("⏱ ${receta.tiempo} | 🎚 ${receta.dificultad}", color = Color.Gray, fontSize = 12.sp)
+                                Text(
+                                    receta.titulo,
+                                    color = textoClaro,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp)
+
+                                Text(" ${receta.tiempo} | 🎚 ${receta.dificultad}", color = Color.Gray, fontSize = 12.sp)
                                 Text(
                                     text = if (receta.videoUrl != null) "🎥 Video adjunto" else "❌ Sin video",
                                     color = if (receta.videoUrl != null) Color.Green else Color.Red,
@@ -69,7 +89,7 @@ fun AdminRecetasScreen(
                             }
                             Button(
                                 onClick = { viewModel.eliminarReceta(receta.id) },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A332E)),
+                                colors = ButtonDefaults.buttonColors(containerColor = OurSourCard),
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {

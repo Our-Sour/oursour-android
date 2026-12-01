@@ -14,24 +14,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritosScreen() {
-    val fondoOscuro = Color(0xFF3A332E)
-    val textoClaro = Color.White
+    val fondoOscuro = com.example.myapplication.ui.theme.OurSourBackground
+    val textoClaro = OurSourText
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mis Favoritos", fontWeight = FontWeight.Bold, color = textoClaro) },
+                title = {
+                    Text(
+                        "Mis Favoritos",
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1E1B18)
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = fondoOscuro)
             )
         },
-        containerColor = fondoOscuro
+        containerColor = Color.White
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
         ) {
             // Simulamos las recetas guardadas
             LazyColumn {
@@ -47,14 +58,20 @@ fun TarjetaFavorito(titulo: String, emoji: String) {
     Surface(
         color = Color(0xFF2A2521),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(emoji, fontSize = 32.sp)
+            Text(
+                emoji,
+                fontSize = 32.sp
+            )
             Spacer(modifier = Modifier.width(16.dp))
+
             Text(
                 text = titulo,
                 color = Color(0xFFF2ECFF),

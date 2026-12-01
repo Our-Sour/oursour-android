@@ -29,9 +29,9 @@ fun AppNavigation(
         composable(Routes.INGREDIENTES) {
             IngredientsScreen(onVerRecetasClick = { navController.navigate(Routes.FEED) })
         }
-
+        composable(Routes.PRODUCTOS) {}
         composable(Routes.FAVORITOS) { FavoritosScreen() }
-        composable(Routes.CARRITO) { CarritoScreen() }
+
         composable(Routes.NOTIFICACIONES) { NotificacionesScreen() }
 
         composable(Routes.VERRECETA) { backStackEntry ->
@@ -44,13 +44,21 @@ fun AppNavigation(
 
         composable(Routes.PERFIL) {
             PerfilScreen(
-                onCerrarSesionClick = onLogout // 👈 Aquí conectamos el botón de cerrar sesión
+                onCerrarSesionClick = onLogout, // 👈 Aquí conectamos el botón de cerrar sesión
+                onNavigateToFavoritos = { navController.navigate(Routes.FAVORITOS) }
             )
         }
 
         // ... dentro del NavHost
         composable("productos") {
             ProductosScreen()
+        }
+
+        composable(Routes.CARRITO) {
+            CarritoScreen(
+                onVolverClick = { navController.popBackStack() }, // 👈 ESTO FALTA
+                onPedidoConfirmado = { navController.navigate(Routes.PERFIL) } //{ navController.navigate(Routes.PEDIDO_EXITOSO) }
+            )
         }
 
     }

@@ -1,11 +1,15 @@
 package com.example.myapplication.view
+
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,24 +20,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourCard
+import com.example.myapplication.ui.theme.OurSourText
 import com.example.myapplication.viewmodel.CarritoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CarritoScreen(
-    viewModel: CarritoViewModel = viewModel()
+    onVolverClick: () -> Unit, // 👈 Agregamos esto para poder volver
+    viewModel: CarritoViewModel = viewModel(),
+    onPedidoConfirmado: () -> Unit, // 👈 Agrega esto
+
 ) {
-    val fondoOscuro = Color(0xFF1E1B18)
-    val textoClaro = Color(0xFFF2ECFF)
+    val fondo = OurSourBackground
+    val texto = OurSourText
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mi Carro", fontWeight = FontWeight.Bold, color = textoClaro) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = fondoOscuro)
+                title = { Text("Mi Carro", fontWeight = FontWeight.Bold, color = texto) },
+                navigationIcon = {
+                    TextButton(onClick = onVolverClick) {
+                        Text("← Volver", color = OurPeach40, fontSize = 16.sp)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = fondo)
             )
         },
-        containerColor = fondoOscuro
+        containerColor = fondo
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
@@ -41,14 +56,14 @@ fun CarritoScreen(
             // Si el carrito está vacío
             if (viewModel.itemsCarrito.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Tu carro está vacío", color = textoClaro, fontSize = 18.sp)
+                    Text("Tu carro está vacío", color = texto, fontSize = 18.sp)
                 }
             } else {
                 // Lista de productos
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     items(viewModel.itemsCarrito) { item ->
                         Surface(
-                            color = Color(0xFF2A2521),
+                            color = OurSourCard, // 👈 Fondo crema en lugar de gris oscuro
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                         ) {
@@ -57,9 +72,36 @@ fun CarritoScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(item.nombre, color = textoClaro, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Text("Cantidad: ${item.cantidad}", color = Color.Gray, fontSize = 14.sp)
+                                    Text(item.nombre, color = texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Text("$${item.precio} c/u", color = Color.Gray, fontSize = 13.sp)
                                 }
+
+                                // 👇 Controles de cantidad (+ y -)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { viewModel.disminuirCantidad(item.id) },
+                                        modifier = Modifier.size(28.dp).background(fondo, RoundedCornerShape(8.dp))
+                                    ) {
+                                        Icon(Icons.Default.Remove, contentDescription = "Menos", tint = OurPeach40, modifier = Modifier.size(16.dp))
+                                    }
+
+                                    Text(
+                                        text = "${item.cantidad}",
+                                        color = texto,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 12.dp)
+                                    )
+
+                                    IconButton(
+                                        onClick = { viewModel.aumentarCantidad(item.id) },
+                                        modifier = Modifier.size(28.dp).background(fondo, RoundedCornerShape(8.dp))
+                                    ) {
+                                        Icon(Icons.Default.Add, contentDescription = "Más", tint = OurPeach40, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
                                 Text("$${item.precio * item.cantidad}", color = OurPeach40, fontWeight = FontWeight.Bold, fontSize = 16.sp)
 
                                 // Botón para eliminar
@@ -72,21 +114,36 @@ fun CarritoScreen(
                 }
 
                 // Panel de Totales
-                HorizontalDivider(color = Color.Gray, modifier = Modifier.padding(vertical = 16.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 16.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Subtotal", color = Color.Gray, fontSize = 14.sp)
+                    Text("$${viewModel.calcularSubtotal()}", color = texto, fontSize = 14.sp)
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Envío", color = Color.Gray, fontSize = 14.sp)
+                    Text("$${viewModel.calcularEnvio()}", color = texto, fontSize = 14.sp)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Total:", color = textoClaro, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("$${viewModel.calcularTotal()}", color = OurPeach40, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Total", color = texto, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("$${viewModel.calcularTotal()}", color = OurPeach40, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Botón de Confirmar Pedido
                 Button(
-                    onClick = { /* Lógica para confirmar compra */ },
+                    onClick = {
+                        //viewModel.vaciarCarrito() // 👈 Vacía el carro
+                        onPedidoConfirmado()      // 👈 Te lleva a la pantalla de éxito
+                    },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = OurPeach40),
                     shape = RoundedCornerShape(30.dp)

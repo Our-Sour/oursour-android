@@ -14,6 +14,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.OurPeach40
+import com.example.myapplication.ui.theme.OurSourBackground
+import com.example.myapplication.ui.theme.OurSourCard
+import com.example.myapplication.ui.theme.OurSourText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,8 +27,9 @@ fun AdminScreen(
     onNavigateToPedidos: () -> Unit,  // 👈 NUEVO
     onNavigateToRecetas:() -> Unit,
 ) {
-    val fondoOscuro = Color(0xFF1E1B18)
-    val textoClaro = Color(0xFFF2ECFF)
+    val fondoOscuro = OurSourBackground
+    val textoClaro = OurSourText
+    val OurSourCard = OurSourCard
 
     Scaffold(
         topBar = {
@@ -50,7 +54,7 @@ fun AdminScreen(
             // 👇 Conectadas
             AdminCard(titulo = "Dashboard de Métricas", icono = "📊", onClick = onNavigateToMetricas)
             AdminCard(titulo = "Gestión de Catálogo", icono = "📦", onClick = onNavigateToProductos)
-            AdminCard(titulo = "Monitoreo de Pedidos", icono = "🧾", onClick = onNavigateToPedidos)
+            AdminCard(titulo = "Monitoreo de Pedidos", icono = "📋", onClick = onNavigateToPedidos)
             AdminCard(titulo = "Gestión de Recetas", icono = "🍸", onClick = onNavigateToRecetas)
         }
     }
@@ -59,7 +63,7 @@ fun AdminScreen(
 @Composable
 fun AdminCard(titulo: String, icono: String, onClick: () -> Unit) {
     Surface(
-        color = Color(0xFF2A2521),
+        color = OurSourCard,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -67,12 +71,13 @@ fun AdminCard(titulo: String, icono: String, onClick: () -> Unit) {
             .clickable { onClick() }
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(icono, fontSize = 32.sp)
             Spacer(modifier = Modifier.width(16.dp))
-            Text(titulo, color = Color(0xFFF2ECFF), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(titulo, color = OurSourText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
