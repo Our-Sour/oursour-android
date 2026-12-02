@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
@@ -23,29 +24,26 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.R
 import com.example.myapplication.ui.theme.OurPeach40
-import com.example.myapplication.ui.theme.OurSourBackground
 import com.example.myapplication.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    // 👇 AQUÍ ESTABA EL ERROR: Ahora recibe un String (el rol)
     onLoginSuccess: (String) -> Unit,
     loginViewModel: LoginViewModel = viewModel()
 ) {
     val passwordFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
 
     val fondoOscuro = Color(0xFF1E1B18)
     val textoClaro = Color(0xFFF2ECFF)
 
-    var ejecutarLogin = {
-        // 👇 Llamamos a la función del ViewModel
-        val rolDetectado = loginViewModel.obtenerRol()
-
-        if (rolDetectado != null) {
-            onLoginSuccess(rolDetectado) // 👈 Le pasamos el rol al MainActivity
-        } else {
-            println("Error: Credenciales incorrectas")
+    val ejecutarLogin = {
+        if (!loginViewModel.isLoading) {
+            focusManager.clearFocus()
+            loginViewModel.iniciarSesion(context) { rolDetectado ->
+                onLoginSuccess(rolDetectado)
+            }
         }
     }
 
@@ -80,6 +78,7 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(30.dp),
             singleLine = true,
+            enabled = !loginViewModel.isLoading,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = OurPeach40,
                 unfocusedBorderColor = OurPeach40.copy(alpha = 0.5f),
@@ -97,10 +96,13 @@ fun LoginScreen(
             value = loginViewModel.pass,
             onValueChange = { loginViewModel.cambiarPass(it) },
             label = { Text("Contraseña", color = OurPeach40) },
-            modifier = Modifier.fillMaxWidth().focusRequester(passwordFocusRequester),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(passwordFocusRequester),
             visualTransformation = PasswordVisualTransformation(),
             shape = RoundedCornerShape(30.dp),
             singleLine = true,
+            enabled = !loginViewModel.isLoading,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = OurPeach40,
                 unfocusedBorderColor = OurPeach40.copy(alpha = 0.5f),
@@ -111,21 +113,43 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    focusManager.clearFocus()
                     ejecutarLogin()
                 }
             )
         )
 
+        loginViewModel.errorMensaje?.let { mensajeError ->
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = mensajeError,
+                color = Color(0xFFFF6B6B),
+                fontSize = 14.sp
+            )
+        }
+
         Spacer(modifier = Modifier.height(50.dp))
 
         Button(
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
             onClick = { ejecutarLogin() },
+            enabled = !loginViewModel.isLoading,
             shape = RoundedCornerShape(60.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = OurPeach40, contentColor = Color.White)
+            colors = ButtonDefaults.buttonColors(
+                containerColor = OurPeach40,
+                contentColor = Color.White
+            )
         ) {
-            Text("Iniciar Sesión", fontSize = 16.sp)
+            if (loginViewModel.isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(22.dp)
+                )
+            } else {
+                Text("Iniciar Sesión", fontSize = 16.sp)
+            }
         }
     }
 }
