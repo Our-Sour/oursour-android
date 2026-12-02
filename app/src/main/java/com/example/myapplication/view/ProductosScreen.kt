@@ -26,12 +26,12 @@ import com.example.myapplication.ui.theme.OurPeach40
 import com.example.myapplication.ui.theme.OurSourBackground
 import com.example.myapplication.ui.theme.OurSourCard
 import com.example.myapplication.ui.theme.OurSourText
-import com.example.myapplication.viewmodel.ProductosViewModel
+import com.example.myapplication.viewmodel.CatalogoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductosScreen(
-    viewModel: ProductosViewModel = viewModel()
+    catalogoViewModel: CatalogoViewModel = viewModel()
 ) {
     val fondo = OurSourBackground
     val texto = OurSourText
@@ -51,75 +51,116 @@ fun ProductosScreen(
         },
         containerColor = fondo
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(vertical = 8.dp)
-        ) {
-            items(viewModel.productos) { producto ->
-                Surface(
-                    color = OurSourCard,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, Color(0xFFEDE4DC)),
-                    shadowElevation = 2.dp,
-                    modifier = Modifier.fillMaxWidth()
+        when {
+            catalogoViewModel.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    CircularProgressIndicator(color = OurPeach40)
+                }
+            }
+
+            catalogoViewModel.errorMensaje != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = catalogoViewModel.errorMensaje ?: "Error de conexión",
+                        color = texto
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { catalogoViewModel.cargarCatalogoCompleto() },
+                        colors = ButtonDefaults.buttonColors(containerColor = OurPeach40)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFFDEADE)),
-                            contentAlignment = Alignment.Center
+                        Text("Reintentar", color = Color.White)
+                    }
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp)
+                ) {
+                    items(
+                        items = catalogoViewModel.productos,
+                        key = { it.id }
+                    ) { producto ->
+                        Surface(
+                            color = OurSourCard,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, Color(0xFFEDE4DC)),
+                            shadowElevation = 2.dp,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            AsyncImage(
-                                model = producto.imagenUrl ?: R.drawable.logooursour,
-                                contentDescription = "Imagen de ${producto.nombre}",
-                                placeholder = painterResource(id = R.drawable.logooursour),
-                                error = painterResource(id = R.drawable.logooursour),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFFDEADE)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    AsyncImage(
+                                        model = producto.imagenPrincipal ?: R.drawable.logooursour,
+                                        contentDescription = "Imagen de ${producto.nombre}",
+                                        placeholder = painterResource(id = R.drawable.logooursour),
+                                        error = painterResource(id = R.drawable.logooursour),
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
 
-                        Spacer(modifier = Modifier.width(16.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
 
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = producto.nombre,
-                                color = texto,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                            if (producto.descripcion.isNotBlank()) {
-                                Text(
-                                    text = producto.descripcion,
-                                    color = Color.Gray,
-                                    fontSize = 12.sp,
-                                    maxLines = 1
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = producto.nombre,
+                                        color = texto,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp
+                                    )
+                                    if (producto.descripcion.isNotBlank()) {
+                                        Text(
+                                            text = producto.descripcion,
+                                            color = Color.Gray,
+                                            fontSize = 12.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "$${producto.precio}",
+                                        color = OurPeach40,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+
+                                IconButton(onClick = { /* Agregar al carro */ }) {
+                                    Icon(
+                                        Icons.Default.ShoppingCart,
+                                        contentDescription = "Agregar al carro",
+                                        tint = OurPeach40
+                                    )
+                                }
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "$${producto.precio}",
-                                color = OurPeach40,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                        }
-
-                        IconButton(onClick = { /* Agregar al carro */ }) {
-                            Icon(
-                                Icons.Default.ShoppingCart,
-                                contentDescription = "Agregar al carro",
-                                tint = OurPeach40
-                            )
                         }
                     }
                 }
